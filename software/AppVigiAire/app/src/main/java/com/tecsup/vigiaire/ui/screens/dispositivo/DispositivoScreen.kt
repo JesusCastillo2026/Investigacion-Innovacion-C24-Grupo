@@ -43,7 +43,9 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalContext
 import com.tecsup.vigiaire.data.network.MqttConnectionState
+import com.tecsup.vigiaire.data.network.MqttConnectionService
 import com.tecsup.vigiaire.data.network.MqttVigiAireClient
 import com.tecsup.vigiaire.ui.components.VigiAireBottomBar
 import com.tecsup.vigiaire.ui.theme.AzulClaro
@@ -68,6 +70,7 @@ fun DispositivoScreen(
     currentRoute: String,
     onNavigate: (String) -> Unit
 ) {
+    val context = LocalContext.current
     val connectionState by MqttVigiAireClient.state.collectAsState()
     val reading by MqttVigiAireClient.latestReading.collectAsState()
     val extractorEnabled by MqttVigiAireClient.extractorEnabled.collectAsState()
@@ -137,9 +140,9 @@ fun DispositivoScreen(
                     Button(
                         onClick = {
                             if (connected || connectionState == MqttConnectionState.CONNECTING) {
-                                MqttVigiAireClient.disconnect()
+                                MqttConnectionService.stop(context)
                             } else {
-                                MqttVigiAireClient.connect()
+                                MqttConnectionService.start(context)
                             }
                         },
                         enabled = connectionState != MqttConnectionState.CONNECTING,

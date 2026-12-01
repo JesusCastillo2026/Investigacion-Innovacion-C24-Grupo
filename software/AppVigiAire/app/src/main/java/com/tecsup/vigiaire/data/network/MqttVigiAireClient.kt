@@ -1,5 +1,7 @@
 package com.tecsup.vigiaire.data.network
 
+import android.os.Handler
+import android.os.Looper
 import com.tecsup.vigiaire.data.model.EstadoSensor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +18,7 @@ import java.util.UUID
 
 /** Cliente MQTT y sesión de lecturas en vivo de Wokwi. */
 object MqttVigiAireClient {
-    const val BROKER = "tcp://broker.hivemq.com:1883"
+    const val BROKER = "tcp://broker.emqx.io:1883"
     const val TOPIC = "vigiaire/c24d/grupo4/9f3c7d8b/telemetry"
     const val COMMAND_TOPIC = "vigiaire/c24d/grupo4/9f3c7d8b/command"
     const val LIVE_TIMEOUT_MS = 10_000L
@@ -69,6 +71,13 @@ object MqttVigiAireClient {
 
     @Volatile
     private var client: MqttAsyncClient? = null
+    private val retryHandler = Handler(Looper.getMainLooper())
+    @Volatile private var retryScheduled = false
+    @Volatile private var retryAttempt = 0
+    private val retryRunnable = Runnable {
+        retryScheduled = false
+        if (_state.value == MqttConnectionState.ERROR && client?.isConnected != true) connect()
+    }
     private var lastUptimeMs: Long? = null
     private var lastSequence: Long? = null
 
@@ -88,6 +97,7 @@ object MqttVigiAireClient {
 
             mqttClient.setCallback(object : MqttCallbackExtended {
                 override fun connectComplete(reconnect: Boolean, serverURI: String?) {
+                    cancelRetry(resetAttempts = true)
                     _state.value = MqttConnectionState.CONNECTED
                     subscribe(mqttClient)
                 }
@@ -132,6 +142,7 @@ object MqttVigiAireClient {
 
             mqttClient.connect(options, null, object : IMqttActionListener {
                 override fun onSuccess(asyncActionToken: org.eclipse.paho.client.mqttv3.IMqttToken?) {
+                    cancelRetry(resetAttempts = true)
                     _state.value = MqttConnectionState.CONNECTED
                 }
 
@@ -139,13 +150,16 @@ object MqttVigiAireClient {
                     asyncActionToken: org.eclipse.paho.client.mqttv3.IMqttToken?,
                     exception: Throwable?
                 ) {
+                    if (client !== mqttClient) return
                     _state.value = MqttConnectionState.ERROR
                     _error.value = exception?.message ?: "No se pudo conectar al broker MQTT."
+                    scheduleRetry()
                 }
             })
         } catch (exception: Exception) {
             _state.value = MqttConnectionState.ERROR
             _error.value = exception.message ?: "Error al iniciar MQTT."
+            scheduleRetry()
         }
     }
 
@@ -153,6 +167,7 @@ object MqttVigiAireClient {
     fun disconnect() {
         val activeClient = client
         client = null
+        cancelRetry(resetAttempts = true)
         _state.value = MqttConnectionState.DISCONNECTED
         _error.value = null
         if (activeClient != null) {
@@ -161,6 +176,20 @@ object MqttVigiAireClient {
                 activeClient.close()
             }
         }
+    }
+
+    private fun scheduleRetry() {
+        if (retryScheduled || client == null) return
+        val delayMs = (2_000L * (1L shl retryAttempt.coerceAtMost(4))).coerceAtMost(30_000L)
+        retryAttempt = (retryAttempt + 1).coerceAtMost(5)
+        retryScheduled = true
+        retryHandler.postDelayed(retryRunnable, delayMs)
+    }
+
+    private fun cancelRetry(resetAttempts: Boolean) {
+        retryHandler.removeCallbacks(retryRunnable)
+        retryScheduled = false
+        if (resetAttempts) retryAttempt = 0
     }
 
     /** Sends a manual extraction animation command to the running Wokwi ESP32. */

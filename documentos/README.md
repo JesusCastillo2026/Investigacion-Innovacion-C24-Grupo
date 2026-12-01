@@ -24,3 +24,10 @@ Los PDF contienen los avances elaborados por el Grupo 4. La tabla resume el enfo
 **Proyecto:** VigiAire — Estación de monitoreo y alerta por horarios de tráfico  
 **Equipo:** Grupo 4  
 **Curso:** Investigación e Innovación Tecnológica, Sección C24
+## Guías de la integración actual
+
+- [Arquitectura, flujo y mensajes](ARQUITECTURA_Y_FLUJO.md).
+- [Preparación, instalación, Wi-Fi/hotspot y solución de problemas](GUIA_DE_EJECUCION.md).
+- [Validación y lista para la entrega](VALIDACION_Y_ENTREGA.md).
+
+Los PDF anteriores se conservan como evidencia histórica. Las guías describen la implementación actual; en esta copia solo hay informes semanales 1–12. Los documentos posteriores se enlazarán cuando estén disponibles.

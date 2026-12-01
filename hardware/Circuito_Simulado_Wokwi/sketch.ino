@@ -21,7 +21,7 @@ constexpr unsigned long PUBLISH_INTERVAL_MS = 1000;
 LiquidCrystal_I2C lcd(0x27, 16, 2);
 const char* WIFI_SSID = "Wokwi-GUEST";
 const char* WIFI_PASSWORD = "";
-const char* MQTT_HOST = "broker.hivemq.com";
+const char* MQTT_HOST = "broker.emqx.io";
 constexpr uint16_t MQTT_PORT = 1883;
 const char* MQTT_TOPIC = "vigiaire/c24d/grupo4/9f3c7d8b/telemetry";
 const char* MQTT_COMMAND_TOPIC = "vigiaire/c24d/grupo4/9f3c7d8b/command";

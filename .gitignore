@@ -1,0 +1,10 @@
+# Archivos locales y resultados reproducibles
+.temp-*
+**/node_modules/
+**/.pio/
+**/.gradle/
+**/.gradle-cache/
+**/.kotlin/
+**/.idea/
+**/build/
+**/local.properties

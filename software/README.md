@@ -1,12 +1,12 @@
 # Software de VigiAire
 
-La aplicación Android del proyecto se desarrolla y ejecuta desde esta carpeta:
+Las aplicaciones se abren como proyectos independientes en Android Studio y se pueden instalar simultáneamente.
 
-- **[AppVigiAire](./AppVigiAire/):** aplicación Android principal en Kotlin y Jetpack Compose. Presenta lecturas, estado, tendencias de sesión y consejos.
-- **[AppVigiAireLCD](./AppVigiAireLCD/):** proyecto Android separado, con una interfaz inspirada en la pantalla LCD del prototipo. Muestra el valor ADC y el estado en un medidor circular y se suscribe al mismo tema MQTT de Wokwi.
+| Proyecto | Función | Versión |
+| --- | --- | --- |
+| [AppVigiAire](AppVigiAire/README.md) | Consulta, tendencias de sesión y control de extracción | 1.1 |
+| [AppVigiAireLCD](AppVigiAireLCD/README.md) | Pantalla del producto, medidor y botón INICIAR | 1.2 |
 
-El circuito electrónico simulado y su firmware se encuentran en [hardware/Circuito_Simulado_Wokwi](../hardware/Circuito_Simulado_Wokwi/). La app recibe desde Wokwi por MQTT el valor ADC y el estado.
+Ambas reciben directamente la misma telemetría desde `broker.emqx.io:1883`. VigiAire manda las órdenes del motor; AppLCD solicita el arranque de Wokwi mediante el puente HTTP de la laptop. El ADC es sintético, no una concentración PM2.5.
 
-**Nota sobre el sensor:** la señal del Gas Sensor de Wokwi, tratado en el firmware como MQ-2, representa gas/humo simulado. No mide PM2.5 ni calidad real del aire. Para medir partículas finas se necesitaría un sensor óptico PM2.5 dedicado.
-
-Consulta la [guía del circuito](../hardware/Circuito_Simulado_Wokwi/README.md) para revisar pines, tema MQTT y pasos para conectar la app. [Abrir simulador Wokwi](https://wokwi.com/projects/478264195609475073).
+[Arquitectura](../documentos/ARQUITECTURA_Y_FLUJO.md) · [Instalación y conexión](../documentos/GUIA_DE_EJECUCION.md) · [Validación](../documentos/VALIDACION_Y_ENTREGA.md).

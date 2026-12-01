@@ -52,14 +52,14 @@ El circuito funcional está simulado en Wokwi con un ESP32, una señal de gas/hu
 <a id="lecturas-alcance"></a>
 ## Alcance y límites de las lecturas
 
-En Wokwi usamos el componente **Gas Sensor**, tratado en el programa como MQ-2. Su lectura ADC representa una señal relativa de gas/humo dentro de la simulación. **No es un sensor de aire ni de PM2.5**, no mide partículas finas y sus valores no se pueden interpretar como una concentración ambiental real. Por eso, el prototipo sirve para probar el flujo de datos, los estados, las alertas, la pantalla y la comunicación con la app; no sirve para evaluar la calidad del aire ni dar recomendaciones sanitarias.
+En Wokwi usamos el componente **Gas Sensor**, tratado en el programa como MQ-2. El firmware actual genera una secuencia ADC sintética; la entrada del componente visible aporta la semilla inicial, no una medición publicada. **No es un sensor de aire ni de PM2.5**, no mide partículas finas y sus valores no se pueden interpretar como una concentración ambiental real. Por eso, el prototipo sirve para probar el flujo de datos, los estados, las alertas, la pantalla y la comunicación con la app; no sirve para evaluar la calidad del aire ni dar recomendaciones sanitarias.
 
 Para medir PM2.5 en un proyecto real se necesitaría un sensor óptico de partículas dedicado, además de calibración y validación. El MQ-2 no es equivalente ni reemplaza ese sensor.
 
 <a id="prototipo-simulado"></a>
 ## Características del prototipo simulado
 
-- Lee la salida analógica del sensor de gas de Wokwi usando el ADC del ESP32.
+- Genera en el firmware una secuencia ADC sintética de 0 a 4095 para demostrar el flujo completo; el sensor visible aporta la semilla inicial.
 - Clasifica la señal con umbrales de demostración y presenta `VENTILE`, `ESPERE` o `ALERTA`.
 - Muestra la lectura y el estado en la LCD 16×2 y comunica el estado con LEDs verde, amarillo y rojo.
 - Publica los datos por MQTT desde Wokwi; la app Android se suscribe al mismo tema para reflejar la lectura recibida.
@@ -75,8 +75,8 @@ Los umbrales son parámetros demostrativos del programa; los estados no represen
 
 | Componente | Función en la simulación |
 | --- | --- |
-| ESP32 DevKit v1 | Lee la señal analógica, determina el estado y gestiona la conexión Wi-Fi/MQTT. |
-| Wokwi Gas Sensor (señal tipo MQ-2) | Permite variar una señal simulada de gas/humo; no mide PM2.5. |
+| ESP32 DevKit v1 | Genera muestras ADC sintéticas, determina el estado y gestiona LCD, LEDs, motor y Wi-Fi/MQTT. |
+| Wokwi Gas Sensor (señal tipo MQ-2) | Representa gas/humo; en el modo automático aporta una semilla, no la lectura publicada. No mide PM2.5. |
 | LCD 16×2 con interfaz I²C | Muestra el valor ADC y el estado actual. |
 | LED verde, amarillo y rojo | Representan visualmente los estados del prototipo. |
 | Resistencias de 220 Ω | Limitan la corriente de los LEDs en el esquema simulado. |
@@ -96,10 +96,26 @@ La interfaz [AppVigiAireLCD](software/AppVigiAireLCD/) es un proyecto Android se
 La app principal está en [`software/AppVigiAire`](software/AppVigiAire/) y se desarrolló con Kotlin y Jetpack Compose. La pantalla LCD simulada es el proyecto independiente [`software/AppVigiAireLCD`](software/AppVigiAireLCD/). El circuito está organizado en [`hardware/Circuito_Simulado_Wokwi`](hardware/Circuito_Simulado_Wokwi/); los modelos de la carcasa están en [`hardware/Modelo_3D_Tinkercad`](hardware/Modelo_3D_Tinkercad/).
 
 - [Abrir circuito simulado en Wokwi](https://wokwi.com/projects/478264195609475073)
-- [Abrir modelo 3D en Tinkercad](https://www.tinkercad.com/things/dmxYdAp2bKB-copy-of-vigiaire/edit?sharecode=kPaqYq77BRIRYFCdsBkRbAXHNW39ilBV4M7bEdHDeqQ)
+- [Abrir modelo 3D en Tinkercad](https://www.tinkercad.com/things/gqtccSMzAcV-swanky-turing)
 - [Ver archivos STL de referencia](hardware/Modelo_3D_Tinkercad/)
 
 Para ver lecturas en la app, inicia la simulación y luego conecta la app al broker MQTT y al tema configurado en la guía. El broker de demostración es público y usa una conexión sin cifrado; los mensajes pueden no llegar si la red bloquea MQTT por TCP en el puerto 1883.
+
+## Conexión de la versión actual
+
+| Parte | Propósito | Versión |
+| --- | --- | --- |
+| [VigiAire](software/AppVigiAire/README.md) | Consulta de usuario, tendencias y control de extracción | 1.1 |
+| [AppLCD](software/AppVigiAireLCD/README.md) | Pantalla del producto y botón INICIAR | 1.2 |
+| [Circuito y puente](hardware/Circuito_Simulado_Wokwi/README.md) | Firmware del ESP32 simulado y arranque de Brave desde la red local | Wokwi |
+
+El inicio usa **AppLCD → puente HTTP de la laptop → Brave/Wokwi**. Las lecturas usan **ESP32 simulado → broker MQTT → ambas apps**. VigiAire envía la orden del extractor por MQTT y el circuito devuelve su estado en la telemetría. El puente no retransmite las lecturas y las apps se instalan como proyectos separados.
+
+- [Arquitectura y flujo completo](documentos/ARQUITECTURA_Y_FLUJO.md).
+- [Instalación, uso sin USB, Wi-Fi/hotspot y solución de problemas](documentos/GUIA_DE_EJECUCION.md).
+- [Estado de validación y comprobaciones para la entrega](documentos/VALIDACION_Y_ENTREGA.md).
+
+El puerto local es 18765 y el broker actual es `broker.emqx.io:1883`. En AppLCD se guarda solo la IP de la laptop. Al cambiar de red hay que reiniciar el puente y revisar esa dirección. El funcionamiento mediante hotspot requiere una prueba específica antes de exponer.
 
 ## Estructura del repositorio
 
@@ -128,4 +144,3 @@ La versión del repositorio documenta un prototipo electrónico simulado. Las le
 **VigiAire · Investigación e Innovación Tecnológica · Sección C24**
 
 </div>
-

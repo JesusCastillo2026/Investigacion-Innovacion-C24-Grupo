@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- El puente local de Wokwi usa HTTP dentro de la red privada del equipo. -->
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>
